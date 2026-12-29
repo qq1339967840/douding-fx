@@ -1,0 +1,7 @@
+{
+  "private":true,
+  "name":"douding-fx",
+  "version":"0.1.0",
+  "type":"module",
+  "scripts":{"test":"npm --prefix particles test && npm --prefix sfx test && npm --prefix music test"}
+}
