@@ -19,10 +19,13 @@ const players = [...document.querySelectorAll('audio')]
 for (const player of players) {
   player.volume = 0.48
   player.addEventListener('play', () => {
-    for (const other of players) if (other !== player) other.pause()
+    for (const other of players) if (other !== player) {
+      other.pause()
+      other.closest('article').classList.remove('active')
+    }
     player.closest('article').classList.add('active')
   })
-  player.addEventListener('pause', () => player.closest('article').classList.remove('active'))
+  player.addEventListener('pause', () => { if (player.paused) player.closest('article').classList.remove('active') })
 }
 
 // File URLs cannot fetch a sibling ES module in many browsers. A selected

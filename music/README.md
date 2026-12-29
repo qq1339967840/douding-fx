@@ -10,6 +10,18 @@
 
 三首均为 4/4 拍。木琴和轻拨弦串起三段场景。准备阶段留出安静的呼吸，常规波次用低音和边鼓带动走位，首领阶段换成短弓弦乐、铜管和低鼓。默认增益 0.48，动作音效较密时建议 0.32–0.45。
 
+## 如果只有游戏版
+
+精简版可以省略 tracks 大文件。只要保留本目录原始的 `index.js`，三个循环都能恢复。恢复的音质取决于内嵌的 96 kb/s 音频。完整母带适合后续混音。
+
+| 场景 | 做法 |
+|---|---|
+| 无工具 | 双击 `preview.html`。若缺少原始素材，页面下方会出现选择框，选同目录的 `index.js` 即可本地解码并下载循环 WAV。不会上传文件。 |
+| 仅 Node.js | 在本目录运行 `node export.mjs`。默认生成 export 文件夹，包含三首可播放的 MP3 和 `loops.json`。文件带有首尾余量，循环范围按清单中的秒数设置。 |
+| Node.js 和 FFmpeg | 运行 `node export.mjs restored --ffmpeg`，在 restored 文件夹中生成整小节 WAV 与预听用 MP3。也可在 `--ffmpeg` 后指定可执行文件的完整路径。首选 WAV 做采样准确的循环。 |
+
+导出程序不会覆盖现有文件。重新运行时请更换目标目录。换过文件名、已经过二次打包或压缩改写的 JS 不保证可提取。
+
 ## 接入
 
 ```js
@@ -42,6 +54,6 @@ function onDestroy() { music.dispose() }
 1. 新增或替换曲目时，先准备等长循环 WAV。小节与速度决定帧数 `Math.round(48000 * 240 * bars / bpm)`。把新条目加入 `src/player.js` 的 tracks 和 `index.d.ts` 的 MusicCue。
 2. 更新试听文件。可运行 `ffmpeg -i tracks/shop.wav -codec:a libmp3lame -q:a 2 tracks/shop.mp3`，已存在的文件需先确认替换。
 3. 运行 `node pack.mjs` 或 `node pack.mjs <ffmpeg可执行文件路径>` 重建单文件包。仅重建需要 FFmpeg 与 libmp3lame。运行时无工具依赖。
-4. 运行 `npm test` 验证 6 项测试，检查封装同步、长度、响度范围、循环接点、切歌与回收。再试听至少一次跨循环和连续切歌。已在 Chrome 的 44.1 kHz 与 48 kHz AudioContext 检查解码和切歌。
+4. 运行 `npm test` 检查封装同步、内嵌音频导出、长度、响度范围、循环接点、切歌与回收。精简版会跳过缺失的 WAV 母带检测。再试听至少一次跨循环和连续切歌。已在 Chrome 的 44.1 kHz 与 48 kHz AudioContext 检查解码和切歌。
 
 独立预览页用浏览器原生播放器，个别浏览器会在 HTML 音频循环时短暂停顿。游戏使用 Web Audio 缓冲区循环。

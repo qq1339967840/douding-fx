@@ -1,6 +1,8 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
+import { spawnSync } from 'node:child_process'
+import { fileURLToPath } from 'node:url'
 import { tracks, createMusic } from '../index.js'
 
 const read = name => readFileSync(new URL('../' + name, import.meta.url))
@@ -17,13 +19,18 @@ test('player build matches source and includes playable MP3 streams', () => {
     assert.equal(mp3[0], 255)
     assert.ok(mp3[1] >= 224)
     assert.ok(Math.abs(mp3.length / 12000 - tracks[id].frames / 48000 - 0.288) < 0.10)
-    assert.ok(read('tracks/' + id + '.mp3').length > 200000)
+    if (existsSync(new URL('../tracks/' + id + '.mp3', import.meta.url))) {
+      assert.ok(read('tracks/' + id + '.mp3').length > 200000)
+    }
   }
 })
 
 for (const [id, {bpm, bars, frames}] of Object.entries(tracks)) {
-  test(id + ' has exact bar count, channel format, level and loop seam', () => {
+  test(id + ' has exact bar count, channel format, level and loop seam', t => {
     assert.equal(frames, Math.round(bars * 4 * 60 * 48000 / bpm))
+    if (!existsSync(new URL('../tracks/' + id + '.wav', import.meta.url))) {
+      return t.skip('Optional WAV masters are absent in a game-only distribution')
+    }
     const file = read('tracks/' + id + '.wav')
     assert.equal(file.toString('ascii', 0, 4), 'RIFF')
     assert.equal(file.toString('ascii', 8, 12), 'WAVE')
@@ -48,6 +55,13 @@ for (const [id, {bpm, bars, frames}] of Object.entries(tracks)) {
     }
   })
 }
+
+test('standalone extractor can be invoked without a local FFmpeg install', () => {
+  const file = fileURLToPath(new URL('../export.mjs', import.meta.url))
+  const result = spawnSync(process.execPath, [file, '--help'], {encoding:'utf8'})
+  assert.equal(result.status, 0)
+  assert.match(result.stdout, /--ffmpeg/)
+})
 
 function audioStub() {
   const state = { calls: 0, started: [], stopped: [], disconnected: 0 }
