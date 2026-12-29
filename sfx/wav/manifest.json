@@ -1,0 +1,151 @@
+{
+  "format": "PCM16",
+  "channels": 1,
+  "sampleRate": 48000,
+  "files": [
+    {
+      "id": "shot",
+      "path": "shot.wav",
+      "frames": 3936,
+      "milliseconds": 82,
+      "peakDBFS": -10.17,
+      "rmsDBFS": -20.34
+    },
+    {
+      "id": "slash",
+      "path": "slash.wav",
+      "frames": 8064,
+      "milliseconds": 168,
+      "peakDBFS": -7.96,
+      "rmsDBFS": -18.37
+    },
+    {
+      "id": "hit",
+      "path": "hit.wav",
+      "frames": 4272,
+      "milliseconds": 89,
+      "peakDBFS": -6.94,
+      "rmsDBFS": -16.9
+    },
+    {
+      "id": "crit",
+      "path": "crit.wav",
+      "frames": 10416,
+      "milliseconds": 217,
+      "peakDBFS": -4.73,
+      "rmsDBFS": -15.71
+    },
+    {
+      "id": "hurt",
+      "path": "hurt.wav",
+      "frames": 11040,
+      "milliseconds": 230,
+      "peakDBFS": -4.29,
+      "rmsDBFS": -13.94
+    },
+    {
+      "id": "kill",
+      "path": "kill.wav",
+      "frames": 7920,
+      "milliseconds": 165,
+      "peakDBFS": -7.96,
+      "rmsDBFS": -18.8
+    },
+    {
+      "id": "dash",
+      "path": "dash.wav",
+      "frames": 10128,
+      "milliseconds": 211,
+      "peakDBFS": -8.87,
+      "rmsDBFS": -19.47
+    },
+    {
+      "id": "pickup",
+      "path": "pickup.wav",
+      "frames": 5904,
+      "milliseconds": 123,
+      "peakDBFS": -13.15,
+      "rmsDBFS": -24.99
+    },
+    {
+      "id": "level",
+      "path": "level.wav",
+      "frames": 28608,
+      "milliseconds": 596,
+      "peakDBFS": -7.96,
+      "rmsDBFS": -19.99
+    },
+    {
+      "id": "buy",
+      "path": "buy.wav",
+      "frames": 13104,
+      "milliseconds": 273,
+      "peakDBFS": -10.46,
+      "rmsDBFS": -24.11
+    },
+    {
+      "id": "click",
+      "path": "click.wav",
+      "frames": 2208,
+      "milliseconds": 46,
+      "peakDBFS": -13.15,
+      "rmsDBFS": -23.75
+    },
+    {
+      "id": "warn",
+      "path": "warn.wav",
+      "frames": 13776,
+      "milliseconds": 287,
+      "peakDBFS": -8.18,
+      "rmsDBFS": -18.91
+    },
+    {
+      "id": "boss",
+      "path": "boss.wav",
+      "frames": 42912,
+      "milliseconds": 894,
+      "peakDBFS": -3.74,
+      "rmsDBFS": -12.72
+    },
+    {
+      "id": "victory",
+      "path": "victory.wav",
+      "frames": 48576,
+      "milliseconds": 1012,
+      "peakDBFS": -6.38,
+      "rmsDBFS": -18.08
+    },
+    {
+      "id": "defeat",
+      "path": "defeat.wav",
+      "frames": 43776,
+      "milliseconds": 912,
+      "peakDBFS": -6.74,
+      "rmsDBFS": -16.66
+    },
+    {
+      "id": "heal",
+      "path": "heal.wav",
+      "frames": 21168,
+      "milliseconds": 441,
+      "peakDBFS": -9.37,
+      "rmsDBFS": -19.85
+    },
+    {
+      "id": "enemyShot",
+      "path": "enemyShot.wav",
+      "frames": 7008,
+      "milliseconds": 146,
+      "peakDBFS": -11.7,
+      "rmsDBFS": -21.29
+    },
+    {
+      "id": "spawn",
+      "path": "spawn.wav",
+      "frames": 12480,
+      "milliseconds": 260,
+      "peakDBFS": -13.15,
+      "rmsDBFS": -24.55
+    }
+  ]
+}

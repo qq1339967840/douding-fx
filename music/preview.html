@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>温室的三个时刻 · 豆丁配乐</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% 10%,#213d41,transparent 60%),#0e1a20;color:#f1f2dc;font:16px/1.6 system-ui,"Microsoft YaHei",sans-serif;min-height:100vh}
+main{width:min(1020px,90%);margin:auto;padding:8vh 0}small{font-size:12px;font-weight:700;letter-spacing:.2em;color:#a4d9b3}h1{margin:12px 0;font-size:clamp(30px,5vw,56px);letter-spacing:.05em}p{margin:6px 0 32px;color:#b0c8c4}section{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(270px,100%),1fr))}article{border:1px solid #415853;border-radius:20px;background:#13272be0;padding:22px 20px;position:relative;overflow:hidden}article:before{content:"";width:104px;height:104px;border-radius:100% 5%;background:var(--tone);opacity:.12;position:absolute;right:-16px;top:-16px}h2{margin:16px 0 0;letter-spacing:.06em}b{color:var(--tone);font-size:13px}audio{display:block;width:100%;height:42px}footer{display:flex;gap:12px;margin-top:16px}a{font-size:13px;color:var(--tone);text-underline-offset:4px}aside{margin-top:30px;font-size:13px;color:#94adae}article.active{border-color:var(--tone);background:#1c3434}
+</style></head>
+<body><main><small>豆丁　 /　夜巡温室　 ·　 原创配乐</small><h1>温室的三个时刻</h1>
+<p>从铺子里的木琴，到夜巡的边鼓，再到首领登场时的铜管。</p>
+<section>
+<article style="--tone:#bde78e"><b>01　准备与补给</b><h2>露珠铺子</h2><p>106 BPM · 12 小节 · 27.17 秒</p><audio controls loop preload="metadata" src="tracks/shop.wav" aria-label="播放露珠铺子"></audio><footer><a href="tracks/shop.wav" download>WAV 母带</a><a href="tracks/shop.mp3" download>MP3</a></footer></article>
+<article style="--tone:#ffd280"><b>02　常规战斗</b><h2>萤火巡游</h2><p>126 BPM · 20 小节 · 38.10 秒</p><audio controls loop preload="metadata" src="tracks/battle.wav" aria-label="播放萤火巡游"></audio><footer><a href="tracks/battle.wav" download>WAV 母带</a><a href="tracks/battle.mp3" download>MP3</a></footer></article>
+<article style="--tone:#ff9e86"><b>03　首领登场</b><h2>甲壳夜行曲</h2><p>144 BPM · 20 小节 · 33.33 秒</p><audio controls loop preload="metadata" src="tracks/boss.wav" aria-label="播放甲壳夜行曲"></audio><footer><a href="tracks/boss.wav" download>WAV 母带</a><a href="tracks/boss.mp3" download>MP3</a></footer></article>
+</section><aside>点击任一播放器开始循环。切换曲目会暂停上一首。母带均为 48 kHz 双声道。</aside>
+<aside id="fallback" hidden><label>未找到本地母带，可选择同目录的 index.js，从游戏内嵌音频恢复试听与下载。<br><input type="file" accept=".js" id="entry"></label><p id="notice" role="status"></p></aside>
+</main><script>
+const players = [...document.querySelectorAll('audio')]
+for (const player of players) {
+  player.volume = 0.48
+  player.addEventListener('play', () => {
+    for (const other of players) if (other !== player) other.pause()
+    player.closest('article').classList.add('active')
+  })
+  player.addEventListener('pause', () => player.closest('article').classList.remove('active'))
+}
+
+// File URLs cannot fetch a sibling ES module in many browsers. A selected
+// bundle is read as text only. Its JavaScript is never evaluated.
+const fallback = document.getElementById('fallback')
+const notice = document.getElementById('notice')
+const entry = document.getElementById('entry')
+const cues = [['shop', 1304151], ['battle', 1828571], ['boss', 1600000]]
+let loading = false
+function pcmWave(raw, n) {
+  const bytes = new ArrayBuffer(44 + n * 4)
+  const view = new DataView(bytes)
+  const ascii = (p, s) => { for (let i = 0; i < s.length; i++) view.setUint8(p+i,s.charCodeAt(i)) }
+  ascii(0,'RIFF')
+  ascii(8,'WAVEfmt ')
+  ascii(36,'data')
+  for (const [p,v] of [[4,36+n*4],[16,16],[24,48000],[28,192000],[40,n*4]]) view.setUint32(p,v,true)
+  for (const [p,v] of [[20,1],[22,2],[32,4],[34,16]]) view.setUint16(p,v,true)
+  const start = 6912, fade = 672
+  if (raw.length < start + n + fade) throw Error('数据不完整')
+  for (let ch = 0; ch < 2; ch++) {
+    const a = raw.getChannelData(ch)
+    for (let i = 0; i < n; i++) {
+      let value = a[start+i]
+      if (i < fade) {
+        const w = 0.5 - 0.5 * Math.cos(Math.PI * i / (fade - 1))
+        value = w * value + (1-w) * a[start+n+i]
+      }
+      view.setInt16(44 + i*4 + ch*2, Math.round(32767 * Math.min(1,Math.max(-1,value))), true)
+    }
+  }
+  return new Blob([bytes], {type:'audio/wav'})
+}
+async function restore(text) {
+  if (loading) return
+  loading = true
+  fallback.hidden = false
+  entry.disabled = true
+  try {
+    const marker = 'const encoded = '
+    if (!text.includes(marker)) throw Error('缺少内嵌数据')
+    const data = JSON.parse(text.substring(text.lastIndexOf(marker) + marker.length))
+    const ctx = new OfflineAudioContext(2, 48000, 48000)
+    for (const [i, [id, n]] of cues.entries()) {
+      notice.textContent = '正在解码 ' + (i + 1) + ' / 3'
+      const bin = atob(data[id])
+      const bytes = new Uint8Array(bin.length)
+      for (let j = 0; j < bin.length; j++) bytes[j] = bin.charCodeAt(j)
+      const mp3 = new Blob([bytes], { type: 'audio/mpeg' })
+      const raw = await ctx.decodeAudioData(bytes.buffer)
+      const wav = pcmWave(raw,n)
+      const player = players[i]
+      const links = player.closest('article').querySelectorAll('a')
+      links[0].textContent = 'WAV 游戏版'
+      for (const [j,blob] of [wav,mp3].entries()) {
+        links[j].href = URL.createObjectURL(blob)
+        links[j].download = id + (j ? '.mp3' : '.wav')
+      }
+      player.src = links[0].href
+    }
+    notice.textContent = '已恢复游戏版。WAV 可直接循环，MP3 含首尾余量。'
+    entry.parentElement.hidden = true
+  } catch {
+    notice.textContent = '无法恢复，请选择复用仓库中未压缩改写的 music/index.js。'
+    entry.disabled = false
+    loading = false
+  }
+}
+entry.addEventListener('change',async()=>{if(entry.files[0]) await restore(await entry.files[0].text())})
+let attempted = false
+function recover() {
+  fallback.hidden = false
+  if (!attempted && /^https?:$/.test(location.protocol)) {
+    attempted = true
+    fetch('./index.js').then(r=>r.text()).then(restore).catch(()=>{})
+  }
+}
+for (const player of players) {
+  player.addEventListener('error', recover)
+  if (player.error) recover()
+}
+</script></body></html>

@@ -1,0 +1,14 @@
+{
+  "name": "@douding/music",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "sideEffects": false,
+  "main": "./index.js",
+  "types": "./index.d.ts",
+  "exports": "./index.js",
+  "scripts": {
+    "test": "node --test tests/music.test.mjs",
+    "build": "node pack.mjs"
+  }
+}

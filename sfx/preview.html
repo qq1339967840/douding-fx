@@ -1,0 +1,529 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>豆丁 · 音效试音台</title>
+<style>
+* { box-sizing: border-box }
+:root { color-scheme: dark; --ink:#ecf5d9; --mint:#a4ecc1; --rule:#2f4945; --quiet:#91aaa0; --amber:#ffc477 }
+body { margin:0; background:radial-gradient(ellipse at 30% 0,#153b34,transparent 48rem),#0b171c; color:var(--ink); font:15px/1.5 "Microsoft YaHei","PingFang SC",sans-serif; min-height:100vh }
+main { max-width:1120px; margin:auto; padding:clamp(18px,4vw,52px) }
+button, input { font:inherit }
+button { cursor:pointer; color:inherit; background:#152d2c; border:1px solid var(--rule); transition:border-color .12s, transform .12s; border-radius:12px; padding:11px 17px }
+button:hover { border-color:var(--mint) }
+button:active { transform:translateY(2px) }
+button:focus-visible, input:focus-visible { outline:3px solid var(--amber); outline-offset:3px }
+header, .row, footer, .buttons { display:flex; align-items:center; justify-content:space-between; gap:12px }
+header { margin-bottom:30px }
+.brand { display:flex; gap:16px; align-items:center }
+h1,h2,p { margin:0 }
+h1 { font-size:clamp(23px,3vw,34px); font-weight:750; letter-spacing:.03em }
+h2 { font-size:27px }
+.mono, code, output, small, kbd { font:13px/1.4 Consolas,"Courier New",monospace; font-variant-numeric:tabular-nums }
+.eyebrow { font-size:12px; text-transform:uppercase; color:var(--mint); letter-spacing:.13em }
+.hint, small, footer { color:var(--quiet) }
+.hint { font-size:13px }
+.workspace { display:grid; grid-template-columns:1.22fr 1fr; gap:24px }
+#pads { display:grid; grid-template-columns:repeat(3,1fr); gap:10px }
+.pad { display:grid; align-content:center; text-align:left; padding:8px 15px; min-height:76px; gap:1px; box-shadow:inset 0 -4px #081a1d44; position:relative; background:linear-gradient(145deg,#1c3734,#14292a) }
+.pad:before { content:''; width:16px; height:3px; background:var(--accent); border-radius:4px; margin:0 0 5px }
+.pad b { font-size:17px }
+.pad[aria-pressed=true] { border-color:var(--accent); background:linear-gradient(145deg,#21483d,#173d32); box-shadow:inset 0 -4px #0c2b2a }
+.pad[aria-pressed=true] small { color:var(--accent) }
+kbd { position:absolute; top:10px; right:11px; font-size:12px; border:1px solid #42635a; border-radius:5px; padding:1px 5px; color:#b5ccc0 }
+aside { border-radius:20px; border:1px solid var(--rule); background:#102325; padding:23px; display:flex; flex-direction:column; gap:18px; min-width:0 }
+aside p { font-size:14px; min-height:2.8em; margin-top:6px; color:#afc2b9 }
+.screen { background:#081818; padding:13px; border-radius:12px; border:1px solid #223836 }
+canvas { width:100%; height:118px; display:block; margin:5px 0 }
+.screen small { color:#9fc6b2; font-size:12px }
+.screen output { color:var(--amber) }
+label { display:block; font-size:14px }
+input[type=range] { width:100%; cursor:pointer; accent-color:var(--mint); margin:8px 0 0; display:block }
+output { color:var(--mint) }
+.buttons { margin-top:auto; gap:9px }
+#play { background:var(--mint); color:#0d2924; font-weight:bold; flex:1 }
+#save { flex:1; color:var(--mint) }
+#reset { padding:10px 12px; font-size:14px }
+.buttons button { white-space:nowrap; padding:10px }
+footer { align-items:start; font-size:13px; margin-top:20px; flex-wrap:wrap }
+#status { color:var(--mint); margin:0 }
+.divider { height:1px; background:var(--rule); margin:24px 0 16px }
+.controls { display:grid; gap:17px }
+.tip { color:var(--quiet); font-size:13px }
+@media(max-width:860px) {
+  .workspace { grid-template-columns:1fr 1fr; gap:14px }
+  .pad { padding:8px 10px; min-height:70px }
+  .pad b { font-size:15px }
+  aside { padding:15px; gap:16px }
+  .buttons { gap:6px }
+  canvas { height:88px }
+  header { margin-bottom:20px }
+}
+@media(max-width:720px) {
+  .workspace { display:flex; flex-direction:column }
+  .pad { padding:6px 10px; min-height:60px; align-content:center; gap:0 }
+  #pads { gap:7px }
+  .pad:before { width:12px; margin-bottom:3px }
+  kbd { border:0; padding:0; top:5px; right:7px; color:var(--quiet); font-size:10px }
+  .brand svg { width:43px }
+  .brand { gap:10px }
+  .hint { display:none }
+  aside { gap:12px }
+  aside p { min-height:0 }
+  .controls { grid-template-columns:1fr 1fr }
+  header { margin-bottom:14px }
+  .pad b { font-size:14px }
+  .buttons button { font-size:14px }
+  h2 { font-size:22px }
+}
+@media(prefers-reduced-motion:reduce) { button { transition:none } }
+</style>
+<main>
+  <header>
+    <div class="brand">
+      <svg viewBox="0 0 62 64" width="62" aria-hidden="true" fill="none">
+        <path d="M28 23C14 24 8 18 8 7c12 0 20 5 20 16Z" fill="#8ccf96"/>
+        <path d="M29 23C30 10 38 4 52 6c-2 12-11 18-23 17Z" fill="#c6f3ac"/>
+        <path d="M30 20v13" stroke="#c6f3ac" stroke-width="4"/>
+        <path d="M30 24c19 0 25 15 19 25-5 9-17 11-30 8-11-2-16-13-11-22 4-7 12-11 22-11Z" fill="#a4ecc1"/>
+        <path d="M15 40h5m4-4v9m5-12v15m5-12v9m4-5h4" stroke="#10302d" stroke-width="3" stroke-linecap="round"/>
+        <path d="M54 19v9m-4-5h8" stroke="#ffc477" stroke-linecap="round" stroke-width="2.5"/>
+      </svg>
+      <div><div class="eyebrow mono">Douding / Sound FX</div><h1>豆丁 · 音效试音台</h1></div>
+    </div>
+    <span class="hint">点击音效或按对应字母键试听<br>空格键重播选中音效</span>
+  </header>
+  <div class="workspace">
+    <section id="pads" aria-label="选取并试听音效"></section>
+    <aside>
+      <div>
+        <div class="row"><h2 id="name"></h2><code id="id" class="eyebrow"></code></div>
+        <p id="description"></p>
+      </div>
+      <div class="screen">
+        <div class="row"><small>WAVEFORM</small><output id="peak"></output></div>
+        <canvas id="wave" width="720" height="236" aria-label="当前导出波形"></canvas>
+        <div class="row"><small>0 ms</small><small id="duration"></small></div>
+      </div>
+      <div class="controls">
+        <label><span class="row">音量<output id="volumeText"></output></span><input id="volume" type="range" min="0" max="100" value="100" step="1"></label>
+        <label><span class="row">速度 / 音高<output id="rateText"></output></span><input id="speed" type="range" min="50" max="200" value="100" step="1"></label>
+      </div>
+      <div class="buttons"><button id="play">▶ 重播</button><button id="reset">重置</button><button id="save">↓ 导出 WAV</button></div>
+    </aside>
+  </div>
+  <footer><span>48 kHz · 16 位 · 单声道 · 导出包含当前音量和速度</span><span id="status" role="status">18 个原创音效 · 可离线使用</span></footer>
+</main>
+<script>
+/* bundle:start */
+// Garden foley. The DSP also runs under Node, without an AudioContext or audio files.
+// Layer = [timbre, start ms, duration ms, start Hz, end Hz, level, attack ms, decay].
+const patches = {
+  shot: [35, 0.31, [
+    ['wood', 0, 68, 810, 236, .84, .5, 1.8],
+    ['dust', 0, 21, 3900, 1300, .72, .35, 1.8],
+    ['sine', 3, 79, 310, 145, .56, 1, 2],
+  ]],
+  slash: [58, 0.40, [
+    ['dust', 0, 128, 680, 6010, 1.15, 41, 1.4],
+    ['dust', 38, 130, 3900, 410, .8, 5, 1.9],
+    ['sine', 29, 110, 500, 110, .41, 16, 2.6],
+  ]],
+  hit: [32, 0.45, [
+    ['dust', 0, 40, 4200, 520, 1.34, .25, 2.6],
+    ['wood', 0, 89, 345, 71, 1.02, .5, 2.7],
+    ['sine', 2, 81, 740, 176, .41, .4, 3.8],
+    ['dust', 13, 60, 1250, 510, .71, .4, 2.8],
+  ]],
+  crit: [62, 0.58, [
+    ['wood', 0, 170, 285, 47, 1, .3, 2.6],
+    ['dust', 0, 70, 6800, 670, 1.15, .4, 2.8],
+    ['sine', 5, 212, 1670, 1430, .32, .5, 3.5],
+    ['sine', 6, 116, 2740, 2397, .21, .4, 3],
+    ['dust', 26, 86, 3800, 670, .7, 1, 2.8],
+  ]],
+  hurt: [115, 0.61, [
+    ['wood', 0, 230, 290, 55, .85, 2, 2.1],
+    ['wood', 4, 206, 313, 71, .49, 2, 1.7],
+    ['dust', 0, 124, 2000, 350, 1.3, .8, 1.8],
+    ['sine', 72, 130, 470, 135, .37, 2, 2.6],
+  ]],
+  kill: [45, 0.4, [
+    ['sine', 0, 111, 290, 46, .89, .6, 2.3],
+    ['dust', 0, 165, 1400, 360, .93, .6, 2],
+    ['wood', 24, 98, 673, 145, .58, 1.2, 3],
+    ['sine', 49, 81, 1040, 450, .26, .7, 3],
+  ]],
+  dash: [100, 0.36, [
+    ['dust', 0, 185, 740, 2350, 1.16, 12, 1.85],
+    ['sine', 0, 130, 375, 79, .66, 9, 2.9],
+    ['dust', 21, 190, 4800, 725, .58, 28, 2.4],
+  ]],
+  pickup: [72, 0.22, [
+    ['sine', 0, 110, 740, 1430, .73, 1.4, 2.1],
+    ['sine', 8, 115, 1640, 2160, .18, 1, 2.6],
+    ['dust', 0, 22, 3100, 1490, .36, .5, 1.9],
+  ]],
+  level: [250, 0.4, [
+    ['sine', 0, 212, 336, 1220, .75, 2, 1.9],
+    ['dust', 0, 275, 1100, 6210, .4, 85, 1.4],
+    ['sine', 116, 480, 1476, 1490, .44, 2.1, 3.1],
+    ['sine', 117, 316, 2206, 2235, .26, 2, 2.4],
+  ]],
+  buy: [80, 0.3, [
+    ['wood', 0, 85, 520, 327, .61, .5, 2.5],
+    ['sine', 34, 239, 1220, 1265, .52, .8, 2.9],
+    ['sine', 34, 162, 2030, 2071, .24, .7, 2.8],
+    ['dust', 37, 74, 5470, 1530, .5, .6, 3.5],
+  ]],
+  click: [28, 0.22, [
+    ['wood', 0, 46, 660, 390, .8, .5, 2],
+    ['dust', 0, 21, 2700, 1180, .62, .3, 2.5],
+    ['sine', 1, 31, 1850, 1050, .18, .5, 3],
+  ]],
+  warn: [160, 0.39, [
+    ['wood', 0, 116, 570, 503, .66, 3, 1.5],
+    ['sine', 0, 98, 1140, 1007, .34, 3, 1.6],
+    ['wood', 143, 144, 570, 503, .66, 3, 1.7],
+    ['sine', 143, 124, 1140, 1007, .34, 3, 1.7],
+  ]],
+  boss: [500, 0.65, [
+    ['dust', 0, 600, 200, 1550, .93, 128, 2.6],
+    ['wood', 0, 762, 87, 42, .79, 42, 1.6],
+    ['wood', 61, 563, 119, 61, .53, 49, 1.9],
+    ['dust', 163, 466, 2380, 240, 1.14, 2, 2.1],
+    ['sine', 163, 731, 173, 49, 1.06, 1.2, 2.6],
+  ]],
+  victory: [450, 0.48, [
+    ['dust', 0, 632, 680, 6100, .76, 155, 2.1],
+    ['sine', 0, 304, 224, 915, .52, 5, 1.8],
+    ['sine', 162, 850, 873, 889, .66, 2, 2.55],
+    ['sine', 164, 718, 1310, 1330, .36, 2.3, 2.1],
+    ['sine', 165, 596, 2200, 2225, .23, 1.9, 2.4],
+    ['dust', 173, 495, 5360, 1650, .36, 2, 2.9],
+  ]],
+  defeat: [450, 0.46, [
+    ['wood', 0, 497, 362, 87, .66, 6, 1.75],
+    ['sine', 0, 532, 372, 78, .45, 6, 1.76],
+    ['dust', 0, 528, 1820, 308, .49, 68, 1.72],
+    ['sine', 272, 640, 114, 37, .94, 3, 2.6],
+    ['dust', 272, 481, 950, 190, .82, .9, 1.9],
+  ]],
+  heal: [140, 0.34, [
+    ['sine', 0, 284, 374, 663, .83, 8, 1.9],
+    ['sine', 4, 243, 749, 1325, .35, 10, 2.6],
+    ['dust', 43, 321, 530, 3760, .34, 46, 1.4],
+    ['sine', 103, 338, 993, 1170, .35, 5, 3.2],
+  ]],
+  enemyShot: [116, 0.26, [
+    ['dust', 0, 108, 1520, 320, .74, 11, 2.1],
+    ['wood', 8, 138, 383, 89, .84, 1, 1.6],
+    ['wood', 9, 125, 454, 96, .55, 1, 1.7],
+  ]],
+  spawn: [246, 0.22, [
+    ['dust', 0, 223, 413, 1871, 1, 36, 1.5],
+    ['sine', 44, 126, 146, 307, .43, 5, 2.3],
+    ['dust', 82, 178, 2716, 789, .61, 5, 1.5],
+  ]],
+}
+
+const sfxIds = Object.freeze(Object.keys(patches))
+const bound = (v, lo, hi, fallback) => Number.isFinite(v) ? Math.max(lo, Math.min(hi, v)) : fallback
+
+/** Deterministic mono synthesis, independent of browser and wall-clock time. */
+function renderSfx(id, sampleRate = 48000) {
+  if (!sfxIds.includes(id)) throw new RangeError('Unknown sound: ' + id)
+  if (!Number.isInteger(sampleRate) || sampleRate < 8000 || sampleRate > 192000) {
+    throw new RangeError('Sample rate must be an integer between 8000 and 192000')
+  }
+  const [, peak, layers] = patches[id]
+  const samples = (ms) => Math.round(ms * sampleRate / 1000)
+  const pcm = new Float32Array(Math.max(...layers.map(([, t, d]) => samples(t) + samples(d))))
+  let seed = 197613 + sfxIds.indexOf(id)
+  for (const [kind, start, duration, f0, f1, level, attack, decay] of layers) {
+    const n = samples(duration), offset = samples(start), rise = samples(attack)
+    const step = (f1 / f0) ** (1 / n)
+    let phase = 0, hz = f0, lp = 0, low = 0
+    for (let i = 0; i < n; i++) {
+      const env = i < rise ? i / rise : ((n - 1 - i) / (n - 1 - rise)) ** decay
+      const omega = 2 * Math.PI * Math.min(.42, hz / sampleRate)
+      let v
+      if (kind === 'dust') {
+        seed = Math.imul(seed, 1664525) + 1013904223 | 0
+        lp += (seed / 2147483648 - lp) * (1 - Math.exp(-omega * 1.6))
+        low += (lp - low) * (1 - Math.exp(-omega * .42))
+        v = (lp - low) * 2.5
+      } else {
+        v = Math.sin(phase)
+        if (kind === 'wood' && omega < .93) v += .31 * Math.sin(phase * 2.017) + .17 * Math.sin(phase * 2.95)
+        phase += omega
+      }
+      pcm[offset + i] += v * level * env
+      hz *= step
+    }
+  }
+  let max = 1e-8, prev = 0, high = 0
+  const pole = Math.exp(-2 * Math.PI * 28 / sampleRate)
+  for (let i = 0; i < pcm.length; i++) {
+    high = pole * high + pcm[i] - prev
+    prev = pcm[i]
+    pcm[i] = Math.tanh(high * 1.1) * Math.min(1, (pcm.length - i - 1) / samples(4))
+    max = Math.max(max, Math.abs(pcm[i]))
+  }
+  for (let i = 0; i < pcm.length; i++) pcm[i] *= peak / max
+  return pcm
+}
+
+// Leave headroom for music when several hits are emitted in the same frame.
+// The quarter-gain input maps [-4,4] onto WaveShaper's [-1,1] input range.
+function createMix(ctx, output) {
+  if (!ctx.createWaveShaper) return { input: output, dispose() {} }
+  const input = ctx.createGain(), softClip = ctx.createWaveShaper()
+  const curve = new Float32Array(4097)
+  const knee = .56, margin = .28
+  for (let i = 0; i < curve.length; i++) {
+    const x = (i - 2048) / 512, a = Math.abs(x)
+    curve[i] = a <= knee ? x : Math.sign(x) * (knee + margin * Math.tanh((a - knee) / margin))
+  }
+  input.gain.value = .25
+  softClip.curve = curve
+  input.connect(softClip)
+  softClip.connect(output)
+  return { input, dispose() { input.disconnect(); softClip.disconnect() } }
+}
+
+/** Use one context shared with music. This library never resumes or closes it. */
+function createSfx(ctx, { destination = ctx.destination, volume = .8 } = {}) {
+  const bus = ctx.createGain(), cache = new Map(), active = new Set(), last = new Map()
+  const mix = createMix(ctx, bus)
+  let disposed = false, serial = 0
+  bus.gain.value = bound(volume, 0, 1, .8)
+  bus.connect(destination)
+  function setVolume(v) {
+    if (!disposed) bus.gain.setTargetAtTime(bound(v, 0, 1, 0), ctx.currentTime, .012)
+  }
+  function bufferFor(id) {
+    if (!cache.has(id)) {
+      const rate = Math.min(48000, Math.max(8000, ctx.sampleRate))
+      const data = renderSfx(id, rate), buffer = ctx.createBuffer(1, data.length, rate)
+      buffer.getChannelData(0).set(data)
+      cache.set(id, buffer)
+    }
+    return cache.get(id)
+  }
+  function play(id, { gain = 1, pan = 0, rate = 1 } = {}) {
+    if (disposed || ctx.state === 'closed' || !sfxIds.includes(id)) return false
+    const now = ctx.currentTime
+    if (now - (last.get(id) ?? -Infinity) < patches[id][0] / 1000) return false
+    if (active.size >= 16 && patches[id][0] < 100) return false
+    if (active.size >= 20) return false
+    const source = ctx.createBufferSource(), amp = ctx.createGain()
+    const panner = pan && ctx.createStereoPanner ? ctx.createStereoPanner() : null
+    source.buffer = bufferFor(id)
+    const jitter = patches[id][0] < 90 ? [1, .979, 1.031, .993, 1.022][serial++ % 5] : 1
+    source.playbackRate.value = bound(rate, .5, 2, 1) * jitter
+    amp.gain.value = bound(gain, 0, 1, 1) / Math.sqrt(1 + active.size * .21)
+    source.connect(amp)
+    if (panner) {
+      panner.pan.value = bound(pan, -1, 1, 0)
+      amp.connect(panner)
+      panner.connect(mix.input)
+    } else amp.connect(mix.input)
+    source.onended = () => {
+      active.delete(source)
+      source.disconnect()
+      amp.disconnect()
+      panner?.disconnect()
+    }
+    last.set(id, now)
+    active.add(source)
+    source.start()
+    return true
+  }
+  function stopAll() {
+    for (const src of active) src.stop()
+    active.clear()
+    last.clear()
+  }
+  function dispose() {
+    if (disposed) return
+    stopAll()
+    mix.dispose()
+    bus.disconnect()
+    cache.clear()
+    disposed = true
+  }
+  return { play, setVolume, stopAll, dispose }
+}
+
+/** Convert a mono float buffer to a little-endian PCM16 WAV, without any DOM or Node dependency. */
+function encodeWav(samples, sampleRate = 48000, { rate = 1, gain = 1 } = {}) {
+  if (!(samples instanceof Float32Array) || !samples.length) throw new TypeError('Expected a non-empty Float32Array')
+  if (!Number.isInteger(sampleRate) || sampleRate < 8000 || sampleRate > 192000) throw new RangeError('Invalid sample rate')
+  if (!Number.isFinite(rate) || rate < .5 || rate > 2) throw new RangeError('Invalid playback rate')
+  if (!Number.isFinite(gain) || gain < 0 || gain > 1) throw new RangeError('Invalid gain')
+  const length = Math.ceil(samples.length / rate)
+  const bytes = new Uint8Array(44 + length * 2), view = new DataView(bytes.buffer)
+  const tag = (at, text) => {
+    for (let i = 0; i < text.length; i++) bytes[at + i] = text.charCodeAt(i)
+  }
+  tag(0, 'RIFF')
+  view.setUint32(4, bytes.length - 8, true)
+  tag(8, 'WAVEfmt ')
+  view.setUint32(16, 16, true)
+  view.setUint16(20, 1, true)
+  view.setUint16(22, 1, true)
+  view.setUint32(24, sampleRate, true)
+  view.setUint32(28, sampleRate * 2, true)
+  view.setUint16(32, 2, true)
+  view.setUint16(34, 16, true)
+  tag(36, 'data')
+  view.setUint32(40, length * 2, true)
+  for (let i = 0; i < length; i++) {
+    const at = i * rate, left = Math.floor(at), mix = at - left
+    const v = ((1 - mix) * samples[left] + mix * (samples[left + 1] || 0)) * gain
+    if (!Number.isFinite(v)) throw new RangeError('Invalid PCM sample')
+    view.setInt16(44 + i * 2, Math.round(32767 * Math.min(1, Math.max(-1, v))), true)
+  }
+  return bytes
+}
+/* bundle:end */
+</script>
+<script>
+const byId = id => document.getElementById(id)
+const labels = [
+  ['发射','种壳的清脆弹响，叠一层轻微的气流，适合连续射击。'],
+  ['挥砍','先掠过一层尖锐的风，再压低频率，突出挥动的方向。'],
+  ['命中','短促的木质撞击，留出空间给同一帧的其他反馈。'],
+  ['暴击','更深的撞击声叠加脆亮的碎裂尾音，标记高伤害命中。'],
+  ['受伤','两层略有偏差的下滑音，提醒玩家赶快拉开距离。'],
+  ['击破','碎屑散落时，两个短促的气泡音依次消失。'],
+  ['冲刺','一阵由近及远的叶片摩擦声，配合快速位移。'],
+  ['拾取','细小的水珠向上弹起，适合连续收集。'],
+  ['升级','从低处升起的明亮泛音，在顶端缓慢消散。'],
+  ['购买','木扣合上后带一点金属共鸣，表示交易完成。'],
+  ['点击','轻巧的木键声，适合菜单与选项切换。'],
+  ['预警','两次间隔清晰的短鸣，提示即将到来的范围伤害。'],
+  ['首领登场','低频的震动逐渐靠近，随后是一次沉重落地。'],
+  ['胜利','空气感渐强，玻璃般的共鸣在尾端散开。'],
+  ['失败','下滑的颤音落进低处，余震逐渐归于安静。'],
+  ['恢复','暖色的上扬滑音，衬着柔和的气流声，提示生命恢复。'],
+  ['敌方发射','两束略带摩擦的下坠音，区别于自己的种壳弹响。'],
+  ['怪物出现','草叶先动了一下，低沉的气泡声随即冒出。'],
+]
+const keys = 'QWEASDZXCUIOJKLBNM'
+const pads = byId('pads')
+let selected = 2, pcm, ctx, previous, data, animation, revision = 0
+const signals = sfxIds.map(id => renderSfx(id))
+const choices = sfxIds.map((id, i) => {
+  const pad = document.createElement('button')
+  pad.className = 'pad'
+  pad.style.setProperty('--accent', ['#a4ecc1','#ffc477','#a4ecc1','#e8d6a9','#c9b2fa','#8ccddd'][Math.floor(i / 3)])
+  pad.innerHTML = '<kbd>' + keys[i] + '</kbd><b>' + labels[i][0] + '</b><small>' + id + '</small>'
+  pad.setAttribute('aria-keyshortcuts', keys[i])
+  pad.onclick = () => select(i, true)
+  pads.appendChild(pad)
+  return pad
+})
+function draw(progress = 1) {
+  const canvas = byId('wave'), g = canvas.getContext('2d')
+  const h = canvas.height, w = canvas.width
+  g.clearRect(0, 0, w, h)
+  g.fillStyle = '#1c3232'
+  for (let i = 0; i <= w; i += w / 8) g.fillRect(i, 0, 2, h)
+  g.fillRect(0, h / 2, w, 2)
+  bars.forEach((bar, i) => {
+    g.fillStyle = i / bars.length <= progress ? '#a4ecc1' : '#496e60'
+    g.fillRect(i * 5, h / 2 - bar, 3.5, bar * 2)
+  })
+}
+let bars = []
+function refresh() {
+  stop()
+  const gain = Number(byId('volume').value) / 100, rate = Number(byId('speed').value) / 100
+  byId('volumeText').textContent = Math.round(gain * 100) + '%'
+  byId('rateText').textContent = rate.toFixed(2) + '×'
+  data = encodeWav(signals[selected], 48000, { gain, rate })
+  pcm = new Int16Array(data.buffer, 44)
+  byId('duration').textContent = (pcm.length / 48).toFixed(1) + ' ms'
+  let max = 0
+  bars = Array.from({length:144}, (_, i) => {
+    let p = 0
+    const end = Math.floor((i + 1) * pcm.length / 144)
+    for(let j = Math.floor(i * pcm.length / 144); j < end; j++) p = Math.max(p, Math.abs(pcm[j]))
+    max = Math.max(max, p)
+    return Math.max(1, 135 * Math.sqrt(p / 32768))
+  })
+  byId('peak').textContent = (max ? (20 * Math.log10(max / 32768)).toFixed(1) : '−∞') + ' dBFS'
+  draw()
+}
+function select(i, audition) {
+  selected = i
+  choices.forEach((p, index) => p.setAttribute('aria-pressed', i === index))
+  byId('name').textContent = labels[i][0]
+  byId('description').textContent = labels[i][1]
+  byId('id').textContent = sfxIds[i]
+  refresh()
+  if (audition) playCurrent()
+}
+function stop() {
+  revision++
+  cancelAnimationFrame(animation)
+  previous?.stop()
+  previous = null
+}
+async function playCurrent() {
+  stop()
+  const current = revision
+  try {
+    ctx ??= new AudioContext()
+    await ctx.resume()
+    if (revision !== current) return
+    const buffer = ctx.createBuffer(1, pcm.length, 48000)
+    const floats = buffer.getChannelData(0)
+    for (let i=0; i<pcm.length; i++) floats[i] = pcm[i] / 32768
+    const voice = ctx.createBufferSource()
+    voice.buffer = buffer
+    voice.connect(ctx.destination)
+    voice.onended = () => { voice.disconnect(); if (voice === previous) previous = null }
+    const start = ctx.currentTime
+    voice.start()
+    previous = voice
+    byId('status').textContent = '已试听 · ' + labels[selected][0]
+    const paint = () => {
+      const fraction = (ctx.currentTime - start) / buffer.duration
+      draw(fraction)
+      if (fraction < 1) animation = requestAnimationFrame(paint)
+    }
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) paint()
+  } catch {
+    byId('status').textContent = '浏览器未能播放，请检查声音权限或导出 WAV'
+  }
+}
+for (const id of ['volume','speed']) {
+  byId(id).oninput = refresh
+  byId(id).onchange = playCurrent
+}
+byId('play').onclick = playCurrent
+byId('reset').onclick = () => {
+  byId('volume').value = byId('speed').value = '100'
+  refresh()
+  byId('status').textContent = '已还原音量和速度'
+}
+byId('save').onclick = () => {
+  const a = document.createElement('a')
+  a.href = URL.createObjectURL(new Blob([data], {type:'audio/wav'}))
+  a.download = sfxIds[selected] + '.wav'
+  a.click()
+  setTimeout(() => URL.revokeObjectURL(a.href), 3000)
+  byId('status').textContent = '已准备下载 · ' + a.download
+}
+document.addEventListener('keydown', e => {
+  if (e.altKey || e.ctrlKey || e.metaKey || e.repeat) return
+  const idx = keys.indexOf(e.key.toUpperCase())
+  if (idx >= 0) { e.preventDefault(); select(idx, true) }
+  if (e.code === 'Space' && !['INPUT','BUTTON'].includes(e.target.tagName)) { e.preventDefault(); playCurrent() }
+})
+select(2, false)
+</script>
+</html>
