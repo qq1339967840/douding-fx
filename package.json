@@ -1,7 +1,10 @@
 {
-  "private":true,
-  "name":"douding-fx",
-  "version":"0.1.0",
-  "type":"module",
-  "scripts":{"test":"npm --prefix particles test && npm --prefix sfx test && npm --prefix music test"}
+  "private": true,
+  "name": "douding-fx",
+  "version": "0.2.0",
+  "type": "module",
+  "scripts": {
+    "build": "node tools/build-gallery.mjs",
+    "test": "node tools/build-gallery.mjs --check && npm --prefix particles test && npm --prefix sfx test && npm --prefix music test"
+  }
 }
